@@ -61,25 +61,9 @@
     <div class="status" id="status" role="status"><span class="dot" aria-hidden="true"></span><span id="statusText"></span></div>
     <p class="explain" id="explanation"></p>
   </section>
-  <section aria-labelledby="attendanceHeading">
-    <h2 id="attendanceHeading">Attendance</h2>
-    <p class="section-note">Enter your expected total absences for the semester, including off-campus field trips.</p>
-    <div class="fields">
-      <div class="field">
-        <div class="line"><label for="missed">Labs missed</label><output id="missedVal" for="missed">0 / 12</output></div>
-        <input type="range" id="missed" min="0" max="12" value="0" step="1" aria-describedby="missedHint">
-        <p class="hint" id="missedHint">More than 3 missed labs = F.</p>
-      </div>
-      <div class="field">
-        <div class="line"><label for="fieldMissed">Off-campus field trips missed</label><output id="fieldMissedVal" for="fieldMissed">0 / 4</output></div>
-        <input type="range" id="fieldMissed" min="0" max="0" value="0" step="1" aria-describedby="fieldHint">
-        <p class="hint" id="fieldHint">At least 2 of 4 field trips must be attended.</p>
-      </div>
-    </div>
-  </section>
   <section aria-labelledby="assessmentHeading">
     <h2 id="assessmentHeading">Labs and pre-lab quizzes</h2>
-    <p class="section-note" id="attendanceCap">Choose your expected satisfactory totals (maximum 12 attended labs).</p>
+    <p class="section-note">Choose your expected satisfactory totals for the semester.</p>
     <div class="fields">
       <div class="field">
         <div class="line"><label for="labs">Satisfactory labs</label><output id="labsVal" for="labs"></output></div>
@@ -114,70 +98,48 @@
       <tbody><tr><td>Lab baseline</td><td>10–12: C<br>8–9: D<br>0–7: F</td></tr>
       <tr><td>Pre-lab quizzes</td><td>10–12: +⅔ letter grade<br>7–9: +⅓<br>0–6: no increase</td></tr>
       <tr><td>Each exam</td><td>80–100%: +⅔ letter grade<br>60–79%: +⅓<br>Below 60%: no increase</td></tr>
-      <tr><td>Attendance</td><td>Maximum 3 lab absences and minimum 2 off-campus field trips attended.</td></tr></tbody>
+      </tbody>
     </table>
-    <p class="fineprint">One-third letter grade equals one step on the letter-grade scale (C → C+). Increases cannot raise the projected grade above A. This draft assumes that at least 8 satisfactory labs are required for grade increases.</p>
+    <p class="fineprint">One-third letter grade equals one step on the letter-grade scale (C → C+). Increases cannot raise the projected grade above A. At least 8 satisfactory labs are required for grade increases.</p>
   </details>
-  <div class="footer"><p class="fineprint" style="margin:0">Draft for instructor review · Estimates only; no gradebook connection.</p><button type="button" id="reset">Reset example</button></div>
+  <div class="footer"><p class="fineprint" style="margin:0">Attendance requirements apply separately; see the syllabus. Estimates only.</p><button type="button" id="reset">Reset example</button></div>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const GRADES=['D','D+','C−','C','C+','B−','B','B+','A−','A'];
 const LABELS=['None','+⅓ letter grade','+⅔ letter grade'];
-const ids=['missed','fieldMissed','labs','quizzes','mid','fin'];
-function calculate(labs, quizzes, midterm, finalExam, missed, fieldMissed) {
+const ids=['labs','quizzes','mid','fin'];
+function calculate(labs, quizzes, midterm, finalExam) {
   const baselineIndex=labs>=10?3:labs>=8?0:-1;
   const examSteps=score=>score>=80?2:score>=60?1:0;
   const quizSteps=quizzes>=10?2:quizzes>=7?1:0;
   const midSteps=examSteps(midterm), finalSteps=examSteps(finalExam);
   const steps=quizSteps+midSteps+finalSteps;
-  const attendanceReasons=[];
-  if(missed>=4) attendanceReasons.push('more than three missed labs');
-  if(fieldMissed>=3) attendanceReasons.push('fewer than two off-campus field trips attended');
   const minimumMet=baselineIndex>=0;
   const base=minimumMet?GRADES[baselineIndex]:'F';
-  const grade=attendanceReasons.length||!minimumMet?'F':GRADES[Math.min(GRADES.length-1,baselineIndex+steps)];
-  return {base,grade,quizSteps,midSteps,finalSteps,steps,minimumMet,attendanceReasons};
-}
-function clampInput(id,max) {
-  const input=$(id);
-  input.max=String(max);
-  if(Number(input.value)>max) input.value=String(max);
-  input.disabled=max===0;
+  const grade=!minimumMet?'F':GRADES[Math.min(GRADES.length-1,baselineIndex+steps)];
+  return {base,grade,quizSteps,midSteps,finalSteps,steps,minimumMet};
 }
 function update(){
-  const missed=Number($('missed').value);
-  const attended=12-missed;
-  clampInput('fieldMissed',Math.min(missed,4));
-  clampInput('labs',attended);
-  clampInput('quizzes',attended);
-  const fieldMissed=Number($('fieldMissed').value);
   const l=Number($('labs').value),q=Number($('quizzes').value),m=Number($('mid').value),f=Number($('fin').value);
-  const r=calculate(l,q,m,f,missed,fieldMissed);
-  $('missedVal').textContent=missed+' / 12';
-  $('fieldMissedVal').textContent=fieldMissed+' / 4';
+  const r=calculate(l,q,m,f);
   $('labsVal').textContent=l+' / 12';
   $('quizzesVal').textContent=q+' / 12';
   $('midVal').textContent=m+'%';
   $('finVal').textContent=f+'%';
-  $('attendanceCap').textContent='Satisfactory totals cannot exceed the '+attended+' labs you expect to attend.';
   $('base').textContent=$('baseResult').textContent=r.base;
   $('quizInc').textContent=LABELS[r.quizSteps];
   $('midInc').textContent=LABELS[r.midSteps];
   $('finInc').textContent=LABELS[r.finalSteps];
   $('finalResult').textContent=r.grade;
   $('projectedCard').classList.toggle('fail',r.grade==='F');
-  const fails=r.attendanceReasons.length>0;
-  $('status').classList.toggle('bad',fails||!r.minimumMet);
-  $('statusText').textContent=fails?'Attendance requirement not met: '+r.attendanceReasons.join('; ')+'.':!r.minimumMet?'Minimum lab competency not met.':'Attendance and minimum lab requirements met.';
-  $('explanation').textContent=fails?'Attendance requirements override assessment-based grades.':!r.minimumMet?'Draft rule: at least 8 satisfactory labs are needed to earn grade increases.':'Grade increases earned: '+r.steps+' of 6 possible steps. Each step is one-third of a letter grade.';
+  $('status').classList.toggle('bad',!r.minimumMet);
+  $('statusText').textContent=!r.minimumMet?'Minimum lab competency not met.':'Minimum lab competency met.';
+  $('explanation').textContent=!r.minimumMet?'At least 8 satisfactory labs are needed to earn grade increases.':'Grade increases earned: '+r.steps+' of 6 possible steps. Each step is one-third of a letter grade.';
 }
 ids.forEach(id=>$(id).addEventListener('input',update));
 $('reset').addEventListener('click',()=>{
-  $('missed').value='0';
-  $('fieldMissed').value='0';
-  clampInput('labs',12);clampInput('quizzes',12);
   $('labs').value='10';$('quizzes').value='10';$('mid').value='85';$('fin').value='85';
   update();
 });
