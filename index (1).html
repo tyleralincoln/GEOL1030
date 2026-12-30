@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>GEOL 1030 | Grade Calculator</title>
+<style>
+  :root{--ink:#202020;--muted:#62615d;--border:#dedbd3;--gold:#cfb87c;--gold-dark:#745d26;--wash:#f7f6f2;--white:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--wash);color:var(--ink);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  main{max-width:740px;margin:0 auto;padding:16px}
+  header{border-top:5px solid var(--gold);background:#202020;color:white;border-radius:12px 12px 0 0;padding:18px 22px}
+  h1{font-size:clamp(1.25rem,3.5vw,1.6rem);letter-spacing:-.025em;margin:0 0 3px}
+  header p{margin:0;color:#e2dac8;font-size:.9rem}
+  section{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:17px 20px;margin-top:12px}
+  h2{margin:0 0 9px;font-size:1rem;letter-spacing:-.01em}
+  .hero{border-radius:0 0 12px 12px;margin-top:0;border-top:0;padding:17px 20px}
+  .results{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .result{padding:11px 14px;background:#f6f4ee;border:1px solid #e6e1d5;border-radius:8px}
+  .result.primary{background:#eae1c8;border-color:#d8c58d}
+  .result.fail{background:#f9eded;border-color:#e6b9b9}
+  .result .label{color:#5c5546;font-size:.85rem;font-weight:600}
+  .grade{display:block;font-weight:800;font-size:2.45rem;line-height:1.2;letter-spacing:-.06em}
+  .result.fail .grade{color:#8e2929}
+  .status{display:flex;align-items:flex-start;gap:8px;font-size:.88rem;margin-top:12px;color:#285e3d}
+  .status.bad{color:#8e2929}
+  .dot{display:block;flex:none;width:8px;height:8px;border-radius:50%;background:currentColor;margin-top:5px}
+  .explain{font-size:.86rem;color:var(--muted);margin:7px 0 0}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}
+  .field{min-width:0}
+  .line{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  label{font-weight:650;font-size:.92rem}
+  output{font-variant-numeric:tabular-nums;font-weight:750;white-space:nowrap;font-size:.92rem}
+  input[type=range]{display:block;width:100%;accent-color:var(--gold-dark);margin:10px 0 4px;cursor:pointer}
+  input[type=range]:disabled{cursor:default;opacity:.55}
+  .hint{color:var(--muted);font-size:.82rem;margin:0}
+  .points{font-weight:700;color:var(--ink)}
+  .section-note{font-size:.84rem;color:var(--muted);margin:0 0 13px}
+  .footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+  button{font:inherit;font-weight:600;font-size:.85rem;background:#fff;border:1px solid #a7a399;border-radius:7px;padding:8px 12px;color:var(--ink);cursor:pointer}
+  button:hover{background:#f2efe6}
+  button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold-dark);outline-offset:3px}
+  details{background:white;border:1px solid var(--border);border-radius:10px;padding:13px 20px;margin-top:12px}
+  summary{font-weight:650;cursor:pointer;font-size:.9rem}
+  table{border-collapse:collapse;width:100%;font-size:.83rem;margin-top:9px}
+  th,td{text-align:left;vertical-align:top;padding:7px 5px;border-bottom:1px solid var(--border)}
+  th{font-weight:650}
+  .fineprint{font-size:.78rem;color:var(--muted);margin:10px 0 0}
+  @media(max-width:520px){main{padding:8px}header{padding:14px 15px}section,.hero,details{padding:14px}.fields{grid-template-columns:1fr;gap:14px}.grade{font-size:2.15rem}.footer{align-items:flex-start}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>GEOL 1030 · Grade calculator</h1><p>Spring 2027 | Incremental grading</p></header>
+  <section class="hero" aria-label="Projected course grade">
+    <div class="results" aria-live="polite" aria-atomic="true">
+      <div class="result"><span class="label">Lab baseline</span><span class="grade" id="baseResult">C</span></div>
+      <div class="result primary" id="projectedCard"><span class="label">Projected course grade</span><span class="grade" id="finalResult">A</span></div>
+    </div>
+    <div class="status" id="status" role="status"><span class="dot" aria-hidden="true"></span><span id="statusText"></span></div>
+    <p class="explain" id="explanation"></p>
+  </section>
+  <section aria-labelledby="attendanceHeading">
+    <h2 id="attendanceHeading">Attendance</h2>
+    <p class="section-note">Enter your expected total absences for the semester, including off-campus field trips.</p>
+    <div class="fields">
+      <div class="field">
+        <div class="line"><label for="missed">Labs missed</label><output id="missedVal" for="missed">0 / 12</output></div>
+        <input type="range" id="missed" min="0" max="12" value="0" step="1" aria-describedby="missedHint">
+        <p class="hint" id="missedHint">More than 3 missed labs = F.</p>
+      </div>
+      <div class="field">
+        <div class="line"><label for="fieldMissed">Off-campus field trips missed</label><output id="fieldMissedVal" for="fieldMissed">0 / 4</output></div>
+        <input type="range" id="fieldMissed" min="0" max="0" value="0" step="1" aria-describedby="fieldHint">
+        <p class="hint" id="fieldHint">At least 2 of 4 field trips must be attended.</p>
+      </div>
+    </div>
+  </section>
+  <section aria-labelledby="assessmentHeading">
+    <h2 id="assessmentHeading">Labs and pre-lab quizzes</h2>
+    <p class="section-note" id="attendanceCap">Choose your expected satisfactory totals (maximum 12 attended labs).</p>
+    <div class="fields">
+      <div class="field">
+        <div class="line"><label for="labs">Satisfactory labs</label><output id="labsVal" for="labs"></output></div>
+        <input type="range" id="labs" min="0" max="12" value="10" step="1">
+        <p class="hint">Baseline: <span class="points" id="base"></span></p>
+      </div>
+      <div class="field">
+        <div class="line"><label for="quizzes">Satisfactory pre-lab quizzes</label><output id="quizzesVal" for="quizzes"></output></div>
+        <input type="range" id="quizzes" min="0" max="12" value="10" step="1">
+        <p class="hint">Grade increase: <span class="points" id="quizInc"></span></p>
+      </div>
+    </div>
+  </section>
+  <section aria-labelledby="examsHeading">
+    <h2 id="examsHeading">Exams</h2>
+    <div class="fields">
+      <div class="field">
+        <div class="line"><label for="mid">Midterm score</label><output id="midVal" for="mid"></output></div>
+        <input type="range" id="mid" min="0" max="100" value="85" step="1">
+        <p class="hint">Grade increase: <span class="points" id="midInc"></span></p>
+      </div>
+      <div class="field">
+        <div class="line"><label for="fin">Final exam score</label><output id="finVal" for="fin"></output></div>
+        <input type="range" id="fin" min="0" max="100" value="85" step="1">
+        <p class="hint">Grade increase: <span class="points" id="finInc"></span></p>
+      </div>
+    </div>
+  </section>
+  <details>
+    <summary>How grades are calculated</summary>
+    <table><thead><tr><th scope="col">Component</th><th scope="col">Thresholds</th></tr></thead>
+      <tbody><tr><td>Lab baseline</td><td>10–12: C<br>8–9: D<br>0–7: F</td></tr>
+      <tr><td>Pre-lab quizzes</td><td>10–12: +⅔ letter grade<br>7–9: +⅓<br>0–6: no increase</td></tr>
+      <tr><td>Each exam</td><td>80–100%: +⅔ letter grade<br>60–79%: +⅓<br>Below 60%: no increase</td></tr>
+      <tr><td>Attendance</td><td>Maximum 3 lab absences and minimum 2 off-campus field trips attended.</td></tr></tbody>
+    </table>
+    <p class="fineprint">One-third letter grade equals one step on the letter-grade scale (C → C+). Increases cannot raise the projected grade above A. This draft assumes that at least 8 satisfactory labs are required for grade increases.</p>
+  </details>
+  <div class="footer"><p class="fineprint" style="margin:0">Draft for instructor review · Estimates only; no gradebook connection.</p><button type="button" id="reset">Reset example</button></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const GRADES=['D','D+','C−','C','C+','B−','B','B+','A−','A'];
+const LABELS=['None','+⅓ letter grade','+⅔ letter grade'];
+const ids=['missed','fieldMissed','labs','quizzes','mid','fin'];
+function calculate(labs, quizzes, midterm, finalExam, missed, fieldMissed) {
+  const baselineIndex=labs>=10?3:labs>=8?0:-1;
+  const examSteps=score=>score>=80?2:score>=60?1:0;
+  const quizSteps=quizzes>=10?2:quizzes>=7?1:0;
+  const midSteps=examSteps(midterm), finalSteps=examSteps(finalExam);
+  const steps=quizSteps+midSteps+finalSteps;
+  const attendanceReasons=[];
+  if(missed>=4) attendanceReasons.push('more than three missed labs');
+  if(fieldMissed>=3) attendanceReasons.push('fewer than two off-campus field trips attended');
+  const minimumMet=baselineIndex>=0;
+  const base=minimumMet?GRADES[baselineIndex]:'F';
+  const grade=attendanceReasons.length||!minimumMet?'F':GRADES[Math.min(GRADES.length-1,baselineIndex+steps)];
+  return {base,grade,quizSteps,midSteps,finalSteps,steps,minimumMet,attendanceReasons};
+}
+function clampInput(id,max) {
+  const input=$(id);
+  input.max=String(max);
+  if(Number(input.value)>max) input.value=String(max);
+  input.disabled=max===0;
+}
+function update(){
+  const missed=Number($('missed').value);
+  const attended=12-missed;
+  clampInput('fieldMissed',Math.min(missed,4));
+  clampInput('labs',attended);
+  clampInput('quizzes',attended);
+  const fieldMissed=Number($('fieldMissed').value);
+  const l=Number($('labs').value),q=Number($('quizzes').value),m=Number($('mid').value),f=Number($('fin').value);
+  const r=calculate(l,q,m,f,missed,fieldMissed);
+  $('missedVal').textContent=missed+' / 12';
+  $('fieldMissedVal').textContent=fieldMissed+' / 4';
+  $('labsVal').textContent=l+' / 12';
+  $('quizzesVal').textContent=q+' / 12';
+  $('midVal').textContent=m+'%';
+  $('finVal').textContent=f+'%';
+  $('attendanceCap').textContent='Satisfactory totals cannot exceed the '+attended+' labs you expect to attend.';
+  $('base').textContent=$('baseResult').textContent=r.base;
+  $('quizInc').textContent=LABELS[r.quizSteps];
+  $('midInc').textContent=LABELS[r.midSteps];
+  $('finInc').textContent=LABELS[r.finalSteps];
+  $('finalResult').textContent=r.grade;
+  $('projectedCard').classList.toggle('fail',r.grade==='F');
+  const fails=r.attendanceReasons.length>0;
+  $('status').classList.toggle('bad',fails||!r.minimumMet);
+  $('statusText').textContent=fails?'Attendance requirement not met: '+r.attendanceReasons.join('; ')+'.':!r.minimumMet?'Minimum lab competency not met.':'Attendance and minimum lab requirements met.';
+  $('explanation').textContent=fails?'Attendance requirements override assessment-based grades.':!r.minimumMet?'Draft rule: at least 8 satisfactory labs are needed to earn grade increases.':'Grade increases earned: '+r.steps+' of 6 possible steps. Each step is one-third of a letter grade.';
+}
+ids.forEach(id=>$(id).addEventListener('input',update));
+$('reset').addEventListener('click',()=>{
+  $('missed').value='0';
+  $('fieldMissed').value='0';
+  clampInput('labs',12);clampInput('quizzes',12);
+  $('labs').value='10';$('quizzes').value='10';$('mid').value='85';$('fin').value='85';
+  update();
+});
+update();
+</script>
+</body>
+</html>
