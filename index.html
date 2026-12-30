@@ -6,64 +6,55 @@
 <meta name="color-scheme" content="light">
 <title>GEOL 1030 | Grade Calculator</title>
 <style>
-  :root{--ink:#202020;--muted:#62615d;--border:#dedbd3;--gold:#cfb87c;--gold-dark:#745d26;--wash:#f7f6f2;--white:#fff}
+  :root{--ink:#202020;--muted:#62615d;--border:#dedbd3;--gold:#cfb87c;--gold-dark:#745d26}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--wash);color:var(--ink);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-  main{max-width:740px;margin:0 auto;padding:16px}
-  header{border-top:5px solid var(--gold);background:#202020;color:white;border-radius:12px 12px 0 0;padding:18px 22px}
-  h1{font-size:clamp(1.25rem,3.5vw,1.6rem);letter-spacing:-.025em;margin:0 0 3px}
-  header p{margin:0;color:#e2dac8;font-size:.9rem}
-  section{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:17px 20px;margin-top:12px}
-  h2{margin:0 0 9px;font-size:1rem;letter-spacing:-.01em}
-  .hero{border-radius:0 0 12px 12px;margin-top:0;border-top:0;padding:17px 20px}
-  .results{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .result{padding:11px 14px;background:#f6f4ee;border:1px solid #e6e1d5;border-radius:8px}
+  html,body{margin:0;padding:0;background:transparent;color:var(--ink);font:14px/1.35 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  main{width:100%;max-width:640px;margin:0;background:white;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+  header{border-top:3px solid var(--gold);background:#202020;color:white;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 13px;flex-wrap:wrap}
+  h1{font-size:1.07rem;line-height:1.25;letter-spacing:-.015em;margin:0}
+  header p{margin:0;color:#e2dac8;font-size:.8rem;white-space:nowrap}
+  section{padding:9px 13px;border-top:1px solid var(--border)}
+  h2{margin:0 0 6px;font-size:.88rem;letter-spacing:-.01em}
+  .hero{border-top:0;padding:9px 13px}
+  .results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .result{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;background:#f6f4ee;border:1px solid #e6e1d5;border-radius:6px}
   .result.primary{background:#eae1c8;border-color:#d8c58d}
   .result.fail{background:#f9eded;border-color:#e6b9b9}
-  .result .label{color:#5c5546;font-size:.85rem;font-weight:600}
-  .grade{display:block;font-weight:800;font-size:2.45rem;line-height:1.2;letter-spacing:-.06em}
+  .result .label{color:#5c5546;font-size:.82rem;font-weight:600}
+  .grade{display:block;font-weight:800;font-size:1.75rem;line-height:1.15;letter-spacing:-.045em}
   .result.fail .grade{color:#8e2929}
-  .status{display:flex;align-items:flex-start;gap:8px;font-size:.88rem;margin-top:12px;color:#285e3d}
-  .status.bad{color:#8e2929}
-  .dot{display:block;flex:none;width:8px;height:8px;border-radius:50%;background:currentColor;margin-top:5px}
-  .explain{font-size:.86rem;color:var(--muted);margin:7px 0 0}
-  .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}
+  .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 17px}
   .field{min-width:0}
-  .line{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-  label{font-weight:650;font-size:.92rem}
-  output{font-variant-numeric:tabular-nums;font-weight:750;white-space:nowrap;font-size:.92rem}
-  input[type=range]{display:block;width:100%;accent-color:var(--gold-dark);margin:10px 0 4px;cursor:pointer}
-  input[type=range]:disabled{cursor:default;opacity:.55}
-  .hint{color:var(--muted);font-size:.82rem;margin:0}
+  .line{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+  label{font-weight:650;font-size:.84rem}
+  output{font-variant-numeric:tabular-nums;font-weight:750;white-space:nowrap;font-size:.84rem}
+  input[type=range]{display:block;width:100%;height:22px;accent-color:var(--gold-dark);margin:2px 0;cursor:pointer}
+  .hint{color:var(--muted);font-size:.75rem;margin:0}
   .points{font-weight:700;color:var(--ink)}
-  .section-note{font-size:.84rem;color:var(--muted);margin:0 0 13px}
-  .footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
-  button{font:inherit;font-weight:600;font-size:.85rem;background:#fff;border:1px solid #a7a399;border-radius:7px;padding:8px 12px;color:var(--ink);cursor:pointer}
+  .footer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;border-top:1px solid var(--border);padding:8px 13px}
+  button{font:inherit;font-weight:600;font-size:.78rem;background:#fff;border:1px solid #a7a399;border-radius:6px;padding:5px 9px;color:var(--ink);cursor:pointer;white-space:nowrap}
   button:hover{background:#f2efe6}
   button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold-dark);outline-offset:3px}
-  details{background:white;border:1px solid var(--border);border-radius:10px;padding:13px 20px;margin-top:12px}
-  summary{font-weight:650;cursor:pointer;font-size:.9rem}
-  table{border-collapse:collapse;width:100%;font-size:.83rem;margin-top:9px}
-  th,td{text-align:left;vertical-align:top;padding:7px 5px;border-bottom:1px solid var(--border)}
+  details{min-width:0;padding:4px 0}
+  summary{font-weight:650;cursor:pointer;font-size:.8rem}
+  table{border-collapse:collapse;width:100%;font-size:.78rem;margin-top:7px}
+  th,td{text-align:left;vertical-align:top;padding:6px 4px;border-bottom:1px solid var(--border)}
   th{font-weight:650}
-  .fineprint{font-size:.78rem;color:var(--muted);margin:10px 0 0}
-  @media(max-width:520px){main{padding:8px}header{padding:14px 15px}section,.hero,details{padding:14px}.fields{grid-template-columns:1fr;gap:14px}.grade{font-size:2.15rem}.footer{align-items:flex-start}}
+  .fineprint{font-size:.74rem;color:var(--muted);margin:7px 0 0}
+  @media(max-width:450px){header,section,.hero,.footer{padding-left:10px;padding-right:10px}.fields{grid-template-columns:1fr;gap:10px}.grade{font-size:1.5rem}.result{align-items:flex-start;flex-direction:column;gap:3px}}
 </style>
 </head>
 <body>
 <main>
-  <header><h1>GEOL 1030 · Grade calculator</h1><p>Spring 2027 | Incremental grading</p></header>
+  <header><h1>GEOL 1030 · Grade calculator</h1><p>Spring 2027</p></header>
   <section class="hero" aria-label="Projected course grade">
     <div class="results" aria-live="polite" aria-atomic="true">
       <div class="result"><span class="label">Lab baseline</span><span class="grade" id="baseResult">C</span></div>
       <div class="result primary" id="projectedCard"><span class="label">Projected course grade</span><span class="grade" id="finalResult">A</span></div>
     </div>
-    <div class="status" id="status" role="status"><span class="dot" aria-hidden="true"></span><span id="statusText"></span></div>
-    <p class="explain" id="explanation"></p>
   </section>
   <section aria-labelledby="assessmentHeading">
     <h2 id="assessmentHeading">Labs and pre-lab quizzes</h2>
-    <p class="section-note">Choose your expected satisfactory totals for the semester.</p>
     <div class="fields">
       <div class="field">
         <div class="line"><label for="labs">Satisfactory labs</label><output id="labsVal" for="labs"></output></div>
@@ -92,6 +83,7 @@
       </div>
     </div>
   </section>
+  <div class="footer">
   <details>
     <summary>How grades are calculated</summary>
     <table><thead><tr><th scope="col">Component</th><th scope="col">Thresholds</th></tr></thead>
@@ -102,7 +94,8 @@
     </table>
     <p class="fineprint">One-third letter grade equals one step on the letter-grade scale (C → C+). Increases cannot raise the projected grade above A. At least 8 satisfactory labs are required for grade increases.</p>
   </details>
-  <div class="footer"><p class="fineprint" style="margin:0">Attendance requirements apply separately; see the syllabus. Estimates only.</p><button type="button" id="reset">Reset example</button></div>
+  <button type="button" id="reset">Reset example</button>
+  </div>
 </main>
 <script>
 'use strict';
@@ -134,9 +127,6 @@ function update(){
   $('finInc').textContent=LABELS[r.finalSteps];
   $('finalResult').textContent=r.grade;
   $('projectedCard').classList.toggle('fail',r.grade==='F');
-  $('status').classList.toggle('bad',!r.minimumMet);
-  $('statusText').textContent=!r.minimumMet?'Minimum lab competency not met.':'Minimum lab competency met.';
-  $('explanation').textContent=!r.minimumMet?'At least 8 satisfactory labs are needed to earn grade increases.':'Grade increases earned: '+r.steps+' of 6 possible steps. Each step is one-third of a letter grade.';
 }
 ids.forEach(id=>$(id).addEventListener('input',update));
 $('reset').addEventListener('click',()=>{
